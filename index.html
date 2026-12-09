@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Analyst Portfolio</title>
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<style>
+/* Layout: split hero with a live "noise to insight" chart, then calm full-width sections */
+:root{--bg:#ffffff;--surface:#ffffff;--tint:#f2f7ff;--line:#d6e4fa;--fg:#0b2149;--muted:#455a7d;
+ --gold:#1558d6;--teal:#1d74f5;--on-gold:#ffffff;--glow:rgba(29,116,245,.09);color-scheme:light;
+ --display:Arial,Helvetica,sans-serif;--body:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif}
+button{font-family:var(--body)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 var(--body);overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px}
+.logo{font:700 1.1rem var(--display);text-decoration:none;white-space:nowrap}.logo b{color:var(--gold)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav a{font-size:.9rem;color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:99px;white-space:nowrap;transition:.25s}
+nav a:hover,nav a.on{color:var(--fg);background:var(--glow)}
+#progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:left;transform:scaleX(0)}
+.hero{position:relative;background:radial-gradient(60% 70% at 85% 20%,var(--glow),transparent 70%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-block:72px 56px}
+.hero .wrap>*{min-width:0}
+.status{display:inline-flex;align-items:center;gap:10px;font:.9rem var(--mono);border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--teal)}100%{box-shadow:0 0 0 9px transparent}}
+h1{font-size:clamp(2.5rem,6.4vw,4.6rem);letter-spacing:-.025em;margin:22px 0 10px;overflow-wrap:anywhere}
+.role{font:700 clamp(1.3rem,3vw,1.8rem) var(--display);color:var(--gold)}
+.typed{font:.9rem var(--mono);color:var(--teal);min-height:1.7em;margin:10px 0 18px}
+.typed::after{content:"▍";animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.lead{color:var(--muted);max-width:54ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{text-decoration:none;font-weight:700;font-size:.92rem;padding:12px 24px;border-radius:10px;border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);border-color:var(--gold)}
+.btn.primary{background:var(--gold);color:var(--on-gold);border-color:var(--gold);box-shadow:0 10px 28px -14px var(--gold)}
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 24px 60px -36px rgba(21,88,214,.45)}
+.chartbox .top{display:flex;justify-content:space-between;gap:10px;font:.9rem var(--mono);color:var(--muted)}
+#viz{width:100%;height:320px;display:block;margin:8px 0}
+.stages{display:flex;gap:8px}
+.stages button{flex:1;font:.9rem var(--mono);background:none;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 2px;cursor:pointer}
+.stages button[aria-pressed=true]{color:var(--fg);border-color:var(--teal);background:var(--glow)}
+section{padding-block:76px 0}
+.head{margin-bottom:34px}
+.kicker{font:.9rem var(--mono);color:var(--teal)}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:6px}
+.card{box-shadow:0 14px 34px -28px rgba(21,88,214,.5);position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;min-width:0;transition:transform .3s,border-color .3s}
+.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),var(--glow),transparent 65%);opacity:0;transition:opacity .3s}
+.spot:hover{transform:translateY(-5px);border-color:var(--teal)}.spot:hover::after{opacity:1}
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:34px}.about>*{min-width:0}
+.about p{color:var(--muted);margin-bottom:14px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}
+dt{font:.9rem var(--mono);color:var(--muted)}dd{margin:0;text-align:right;font-weight:700;font-size:.92rem;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+h3{font-size:1.28rem;margin-bottom:8px}
+.meta{font:.9rem var(--mono);color:var(--gold);margin-bottom:12px;overflow-wrap:anywhere}
+.card p,.card li{color:var(--muted)}
+.card ul{margin:12px 0 0;padding-left:18px}
+.goal{border-color:var(--gold);background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--gold) 9%,var(--surface)))}
+.goal blockquote{margin:0;font:500 clamp(1.25rem,2.8vw,1.75rem)/1.45 var(--display);max-width:44ch}
+.steps{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px!important}
+.steps li{border-top:2px solid var(--line);padding-top:12px;font-size:.92rem}.steps strong{display:block;color:var(--fg)}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{font-size:.9rem;border:1px solid var(--line);border-radius:8px;padding:5px 11px;transition:.2s}
+.chips span:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.primary-skill{border-top:2px solid var(--gold)}
+.project{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.art{height:150px;border-bottom:1px solid var(--line);background:linear-gradient(160deg,var(--glow),transparent)}
+.art svg{width:100%;height:100%;display:block;fill:none;stroke:var(--teal);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.art .g{stroke:var(--gold)}.art .grid{stroke:var(--line);stroke-width:1}
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.go .draw,.project:hover .draw{animation:draw 1.6s ease both}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.body{padding:22px 26px 26px;display:flex;flex-direction:column;flex:1}
+.body .chips{margin-top:auto;padding-top:18px}
+.plink{margin-top:14px;font-weight:700;font-size:.9rem;color:var(--teal)}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+@media(max-width:380px){.contact{grid-template-columns:1fr}}
+.row{display:flex;align-items:center;gap:14px;padding:18px}
+.row .ic{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--teal);font:600 .9rem var(--mono)}
+.row .tx{flex:1;min-width:0}.row a{display:block;font-weight:700;text-decoration:none;overflow-wrap:anywhere;font-size:.9rem}.row small{color:var(--muted)}
+.copy{font:.9rem var(--mono);background:none;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;position:relative;z-index:1}
+footer{margin-top:76px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}footer .wrap{padding-block:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translate(var(--dx,0px),26px)}to{opacity:1;transform:none}}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.28;pointer-events:none;background:var(--teal);animation:drift 12s ease-in-out infinite alternate}
+.b1{width:300px;height:300px;right:-80px;top:-40px}.b2{width:220px;height:220px;left:-90px;bottom:0;animation-delay:-6s}
+@keyframes drift{to{transform:translate(-40px,50px) scale(1.18)}}
+.hero{overflow:hidden;background:linear-gradient(180deg,var(--tint),var(--bg))}
+h1 .ch{display:inline-block;animation:letter .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes letter{from{opacity:0;transform:translateY(40px) rotate(8deg)}}
+.role{background:linear-gradient(90deg,#0b3f9e,#2f8cff,#0b3f9e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .7s .3s both,shine 4s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.photo{position:relative;width:min(360px,76vw);aspect-ratio:1;margin:20px auto}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#1558d6,#9cc7ff,#ffffff,#1558d6);animation:spin 7s linear infinite}
+.orbit{position:absolute;inset:-18px;border:2px dashed #a9c8fa;border-radius:50%;animation:spin 30s linear infinite reverse}
+.orbit::before,.orbit::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--teal);top:50%;left:-8px}.orbit::after{left:auto;right:-8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.face{position:absolute;inset:9px;border-radius:50%;overflow:hidden;border:7px solid #fff;background:#e6f0ff;display:grid;place-items:center;text-align:center;color:var(--gold);font-weight:700}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 16px;font-weight:700;font-size:.9rem;color:var(--gold);box-shadow:0 12px 28px -14px rgba(21,88,214,.6);animation:bob 3.4s ease-in-out infinite alternate}
+.t1{top:8%;left:-4%}.t2{top:42%;right:-6%;animation-delay:-1.2s}.t3{bottom:4%;left:4%;animation-delay:-2.3s}
+@keyframes bob{to{transform:translateY(-14px)}}
+.marquee{overflow:hidden;background:var(--gold);color:#fff;padding:14px 0}
+.track{display:flex;width:max-content;animation:slide 30s linear infinite}
+.track span{white-space:nowrap;padding:0 22px;font-weight:700}.track span::after{content:"•";margin-left:44px;opacity:.6}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.stats .card{text-align:center;padding:18px 8px}.stats b{display:block;font-size:2.2rem;color:var(--gold)}.stats span{color:var(--muted);font-size:.9rem}
+.insight{margin-top:30px}
+h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margin-top:10px;background:linear-gradient(90deg,var(--gold),#7db7ff)}
+.go h2::after{animation:grow 1s .3s both}@keyframes grow{from{width:0}}
+.go .chips span{animation:pop .45s both;animation-delay:calc(var(--i)*70ms + .3s)}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+.go .steps li{animation:rise .7s both}.go .steps li:nth-child(2){animation-delay:.25s}.go .steps li:nth-child(3){animation-delay:.5s}
+.art svg{animation:bob 4s ease-in-out infinite alternate}
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:rgba(255,255,255,.4);transform:skewX(-20deg);animation:sweep 3s ease-in-out infinite}
+@keyframes sweep{55%,100%{left:130%}}
+.row:hover .ic{animation:wiggle .6s}@keyframes wiggle{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@media(max-width:900px){.hero .wrap,.about{grid-template-columns:1fr}.skills{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.two,.skills,.steps{grid-template-columns:1fr}.logo span{display:none}section{padding-block:56px 0}.hero .wrap{padding-block:40px 20px}#viz{height:250px}}
+.insight{padding:26px 16px;text-align:center}
+.flow{position:relative;margin:24px 0 16px}.flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.rail{position:absolute;left:10%;right:10%;top:27px;height:4px;background:var(--line);border-radius:4px}
+.rail i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#6fb1ff);border-radius:4px;transition:width .7s}
+.flow button{width:100%;background:none;border:0;padding:0;cursor:pointer;color:var(--muted);font-size:.9rem;font-weight:700}
+.flow b{position:relative;display:grid;place-items:center;width:58px;height:58px;max-width:100%;margin:0 auto 10px;border-radius:50%;background:#fff;border:3px solid var(--line);font-size:1.1rem;transition:.4s}
+.flow button.done b{border-color:var(--gold);color:var(--gold)}
+.flow button[aria-pressed=true]{color:var(--gold)}
+.flow button[aria-pressed=true] b{background:var(--gold);border-color:var(--gold);color:#fff;transform:scale(1.14);animation:pulse 1.4s infinite}
+#flowtext{color:var(--muted);min-height:3.4em}#flowtext.swap{animation:rise .5s both}
+@media(max-width:480px){.flow b{width:44px;height:44px}.rail{top:20px}.flow button{font-size:.75rem}}
+/* ===== extra animations ===== */
+#net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#loader{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-content:center;justify-items:center;gap:16px;color:var(--gold);font-weight:700;transition:opacity .5s,visibility .5s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .bars{display:flex;align-items:flex-end;gap:8px;height:56px}
+#loader .bars i{width:12px;height:100%;border-radius:4px;background:var(--gold);transform-origin:bottom;animation:load .8s ease-in-out infinite alternate}
+#loader .bars i:nth-child(2){animation-delay:.15s}#loader .bars i:nth-child(3){animation-delay:.3s}#loader .bars i:nth-child(4){animation-delay:.45s}
+@keyframes load{from{transform:scaleY(.25)}}
+#cursor{position:fixed;left:0;top:0;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,rgba(29,116,245,.11),transparent 65%);pointer-events:none;z-index:15;opacity:0;transition:opacity .3s}
+#toTop{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:54px;height:54px;padding:4px;border:0;border-radius:50%;z-index:25;cursor:pointer;background:conic-gradient(var(--gold) var(--p,0%),var(--line) 0);opacity:0;visibility:hidden;transform:translateY(20px) scale(.7);transition:.35s}
+#toTop.show{opacity:1;visibility:visible;transform:none}
+#toTop span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:var(--gold);font-size:1.3rem;font-weight:700}
+.ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:rgba(111,177,255,.55);pointer-events:none;animation:ripple .7s ease-out forwards}
+@keyframes ripple{to{transform:scale(18);opacity:0}}
+.btn{position:relative;overflow:hidden}
+.photo .face,.photo .ring,.photo .tag{translate:var(--mx,0px) var(--my,0px);transition:translate .25s ease-out}
+.goal{animation-name:none}
+.goal::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;background:linear-gradient(90deg,#1558d6,#a8ceff,#1558d6,#a8ceff);background-size:300% 100%;animation:shine 5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.goal.rise{animation-name:rise}
+.word{display:inline-block;transition:opacity .4s,transform .4s}
+.goal.wait .word{opacity:.15;transform:translateY(8px)}
+/* ===== dark mode ===== */
+:root[data-theme="dark"]{--bg:#07142b;--surface:#0e2142;--tint:#0b1c3a;--line:#223c68;--fg:#eef5ff;--muted:#abc0e0;--gold:#74adff;--teal:#4f97ff;--on-gold:#061530;--glow:rgba(79,151,255,.15);color-scheme:dark}
+[data-theme="dark"] #loader,[data-theme="dark"] .flow b,[data-theme="dark"] .tag,[data-theme="dark"] #toTop span{background:var(--surface)}
+[data-theme="dark"] .face{background:#132b54;border-color:var(--surface)}
+[data-theme="dark"] .flow button[aria-pressed=true] b{background:var(--gold);color:var(--on-gold)}
+[data-theme="dark"] .role{background-image:linear-gradient(90deg,#74adff,#e3efff,#74adff)}
+[data-theme="dark"] .marquee{color:var(--on-gold)}
+#theme{flex:none;display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:700 .85rem var(--body);cursor:pointer;transition:border-color .25s,transform .25s}
+#theme:hover{border-color:var(--gold);transform:translateY(-2px)}
+#theme i{font-style:normal;font-size:1.1rem;display:inline-block}
+#theme.turn i{animation:spin .5s ease}
+body,header,.card,.chartbox,.tag,.face,#theme{transition-property:background-color,color,border-color,transform;transition-duration:.35s}
+header nav{margin-left:auto}
+@media(max-width:640px){#theme{width:38px;padding:0;justify-content:center}#theme span{display:none}header .wrap{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="#home"><b>▮▮▮</b> <span data-f="name">Your Name</span></a>
+ <nav aria-label="Sections"><a href="#about">About</a><a href="#education">Education</a><a href="#goal">Goal</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+ <button type="button" id="theme" aria-label="Switch to dark mode"><i aria-hidden="true">☾</i><span>Dark</span></button>
+</div><div id="progress"></div></header>
+
+<main>
+<div class="hero" id="home"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap">
+ <div>
+  <div class="status rise"><i></i>Fresher, open to opportunities</div>
+  <h1 class="rise" style="--d:.08s" data-f="name">Nandana PS</h1>
+  <div class="role rise" style="--d:.16s">Aspiring Data Analyst</div>
+  <div class="typed" id="typed" aria-hidden="true">Cleaning raw data</div>
+  <p class="lead rise" style="--d:.24s">BCA background with a focus on turning raw data into clear, useful answers through analysis, visualization and machine learning.</p>
+  <div class="btns rise" style="--d:.32s"><a class="btn primary" href="#projects">View projects</a><a class="btn" href="#contact">Contact me</a></div>
+ </div>
+ <div class="photo rise" style="--d:.2s">
+  <div class="orbit"></div><div class="ring"></div>
+  <div class="face"><img id="photo" src="./Nandana image.jpeg" alt="Profile photo"></div>
+  <div class="tag t1">SQL</div><div class="tag t2">Python</div><div class="tag t3">Power BI</div>
+ </div>
+</div></div>
+<div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<div class="wrap">
+<section id="about">
+ <div class="head"><div class="kicker">Profile</div><h2>About me</h2></div>
+ <div class="about">
+  <div>
+   <p>I am a Bachelor of Computer Application student with a strong interest in data analysis. I enjoy exploring datasets, finding patterns and presenting results in a way that anyone can understand.</p>
+   <p>My project work covers an online study platform, an organ management system and prediction projects on weather and traffic. As a fresher, I am eager to apply these skills to real business problems and keep learning.</p>
+  </div>
+  <div class="card"><dl>
+   <div><dt>Degree</dt><dd>BCA</dd></div><div><dt>Target role</dt><dd>Data Analyst</dd></div><div><dt>Experience</dt><dd>Fresher</dd></div><div><dt>Location</dt><dd data-f="location">Your City, India</dd></div>
+  </dl></div>
+ </div>
+ <div class="stats">
+  <div class="card"><b data-count="4">4</b><span>Featured projects</span></div>
+  <div class="card"><b data-count="6">6</b><span>Skill categories</span></div>
+  <div class="card"><b>BCA</b><span>Degree</span></div>
+ </div>
+ <div class="chartbox insight">
+  <h3>My data analysis process</h3>
+  <div class="flow"><div class="rail"><i id="fill"></i></div><ol><li><button type="button" aria-pressed="true"><b>1</b><span>Collect</span></button></li><li><button type="button" aria-pressed="false"><b>2</b><span>Clean</span></button></li><li><button type="button" aria-pressed="false"><b>3</b><span>Analyze</span></button></li><li><button type="button" aria-pressed="false"><b>4</b><span>Visualize</span></button></li><li><button type="button" aria-pressed="false"><b>5</b><span>Share</span></button></li></ol></div>
+  <p id="flowtext">Collect: gather data from files, databases and other reliable sources.</p>
+ </div>
+</section>
+
+<section id="education">
+ <div class="head"><div class="kicker">Academics</div><h2>Education</h2></div>
+ <div class="card spot">
+  <h3>Bachelor of Computer Application (BCA)</h3>
+  <div class="meta"><span data-f="college">Your College / University</span> · <span data-f="years">Start year to end year</span></div>
+  <p>Undergraduate study in computer applications, building a base in programming and software development that supports my path into data analytics.</p>
+ </div>
+</section>
+
+<section id="goal">
+ <div class="head"><div class="kicker">Direction</div><h2>Career goal</h2></div>
+ <div class="card goal">
+  <blockquote>To begin my career as a Data Analyst, using data to support better decisions while growing my skills in analytics, visualization and machine learning.</blockquote>
+  <ul class="steps"><li><strong>Now</strong>Strengthen SQL, Python and dashboard skills through projects.</li><li><strong>Next</strong>Join a team as an entry-level Data Analyst.</li><li><strong>Later</strong>Grow into advanced analytics and predictive modelling.</li></ul>
+ </div>
+</section>
+
+<section id="experience">
+ <div class="head"><div class="kicker">Work</div><h2>Experience</h2></div>
+ <div class="card spot">
+  <h3>Fresher</h3><div class="meta">Ready for entry-level data analyst roles</div>
+  <p>I have not yet held a professional role. My practical experience comes from academic and personal projects.</p>
+  <ul><li>Working through problems from requirements to a finished project</li><li>Applying data and prediction concepts to weather and traffic topics</li><li>Learning new tools quickly and improving through practice</li></ul>
+ </div>
+</section>
+
+<section id="skills">
+ <div class="head"><div class="kicker">Toolkit</div><h2>Skills</h2></div>
+ <div class="skills" id="skillgrid"></div>
+</section>
+
+<section id="projects">
+ <div class="head"><div class="kicker">Selected work</div><h2>Featured projects</h2></div>
+ <div class="two">
+  <article class="card spot project">
+   <div class="art"><svg viewBox="0 0 400 150" aria-hidden="true"><path class="grid" d="M0 40H400M0 80H400M0 120H400"/><path class="draw" pathLength="1" d="M200 48C170 28 130 28 100 40V112C130 100 170 100 200 118C230 100 270 100 300 112V40C270 28 230 28 200 48V118"/><path class="g draw" pathLength="1" d="M120 62C140 56 162 58 180 68M120 82C140 76 162 78 180 88M222 88L242 72L258 80L282 56"/></svg></div>
+   <div class="body"><h3>Mentora Online Study Platform</h3><p>A web platform for online learning that brings study resources and learners together in one organised place.</p><div class="chips"><span>Web application</span><span>Education</span></div><a class="plink" data-p="0" hidden target="_blank" rel="noopener">View code ↗</a></div>
+  </article>
+  <article class="card spot project">
+   <div class="art"><svg viewBox="0 0 400 150" aria-hidden="true"><path class="grid" d="M0 40H400M0 80H400M0 120H400"/><path class="g draw" pathLength="1" d="M200 122C150 94 138 72 138 56C138 28 182 20 200 50C218 20 262 28 262 56C262 72 250 94 200 122"/><path class="draw" pathLength="1" d="M40 76H158L172 52L192 104L208 62L220 76H360"/></svg></div>
+   <div class="body"><h3>Share Your Life: Organ Management System</h3><p>A management system for organ donation that keeps donor and recipient records structured and easier to handle.</p><div class="chips"><span>Management system</span><span>Healthcare</span></div><a class="plink" data-p="1" hidden target="_blank" rel="noopener">View code ↗</a></div>
+  </article>
+  <article class="card spot project">
+   <div class="art"><svg viewBox="0 0 400 150" aria-hidden="true"><path class="grid" d="M0 40H400M0 80H400M0 120H400"/><path class="g draw" pathLength="1" d="M92 74a24 24 0 1 0 48 0a24 24 0 1 0-48 0M116 34v-8M116 114v8M76 74h-8M88 46l-6-6M88 102l-6 6"/><path class="draw" pathLength="1" d="M30 124L90 108L140 116L195 82L245 92"/><path stroke-dasharray="5 7" d="M245 92L300 54L370 40"/></svg></div>
+   <div class="body"><h3>Weather App Prediction</h3><p>A weather application focused on prediction, presenting expected conditions in a simple, readable view.</p><div class="chips"><span>Prediction</span><span>Weather data</span></div><a class="plink" data-p="2" hidden target="_blank" rel="noopener">View code ↗</a></div>
+  </article>
+  <article class="card spot project">
+   <div class="art"><svg viewBox="0 0 400 150" aria-hidden="true"><path class="grid" d="M0 40H400M0 80H400M0 120H400"/><path class="draw" pathLength="1" d="M20 110C90 110 100 40 175 52S270 128 380 62"/><path class="g draw" pathLength="1" d="M30 36C100 36 140 104 220 102S320 30 380 28"/><path class="g draw" stroke-width="8" pathLength="1" d="M117 76h.1M270 90h.1M175 52h.1"/></svg></div>
+   <div class="body"><h3>Kerala Traffic Flow Prediction</h3><p>A prediction project on traffic flow in Kerala, studying traffic patterns to estimate movement and congestion.</p><div class="chips"><span>Prediction</span><span>Traffic analytics</span></div><a class="plink" data-p="3" hidden target="_blank" rel="noopener">View code ↗</a></div>
+  </article>
+ </div>
+</section>
+
+<section id="contact">
+ <div class="head"><div class="kicker">Get in touch</div><h2>Contact me</h2><p style="color:var(--muted);margin-top:8px">I am open to entry-level data analyst opportunities.</p></div>
+ <div class="contact" id="contacts"></div>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><span>© <span id="yr">2026</span> <span data-f="name">Your Name</span></span><a href="#home">Back to top ↑</a></div></footer>
+
+<script>
+/* ===== EDIT YOUR DETAILS HERE ===== */
+const ME = {
+  name: "Nandana PS",
+  photo: "Nandana image.jpeg",   // keep your photo in the same folder as this page
+  location: "Ernakulam, India",
+  college: "SNGIST Arts and Science College",
+  years: "2023 to 2026",
+  email: "nandanasrinivas125@gmail.com",
+  github: "https://github.com/nandanasrinivas125-lang",
+  linkedin: "https://www.linkedin.com/in/nandana-ps-927434379",
+  naukri: "Add your Naukri profile link",
+  indeed: "Add your Indeed profile link",
+  projectLinks: ["", "", "", ""]   // full https:// links, in the order shown
+};
+/* Keep only the skills you can explain in an interview */
+const SKILLS = {
+  "Data Analysis": ["Excel","SQL","Power BI","Pandas","NumPy","Matplotlib","Seaborn","Data Cleaning","EDA"],
+  "Programming Languages": ["Python","SQL","Java","C","JavaScript"],
+  "Machine Learning": ["Scikit-learn","Regression","Classification","Data Preprocessing","Model Evaluation"],
+  "Web Development": ["HTML","CSS","JavaScript","Bootstrap"],
+  "Development Tools": ["Git","GitHub","VS Code","Jupyter Notebook","Google Colab"],
+  "Other Tools": ["MS Word","PowerPoint","Google Sheets","Canva"]
+};
+/* ================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$$('[data-f]').forEach(e=>e.textContent=ME[e.dataset.f]);
+$('#yr').textContent=new Date().getFullYear();
+$('#skillgrid').innerHTML=Object.entries(SKILLS).map(([k,v],i)=>`<div class="card spot ${i?'':'primary-skill'}"><h3>${k}</h3><div class="chips">${v.map((s,j)=>`<span style="--i:${j}">${s}</span>`).join('')}</div></div>`).join('');
+$$('.plink').forEach(a=>{const u=ME.projectLinks[a.dataset.p];if(u){a.href=u;a.hidden=false}});
+const isSet=v=>!/your|^add /i.test(v);
+$('#contacts').innerHTML=[["Email","@","email"],["GitHub","GH","github"],["LinkedIn","in","linkedin"],["Naukri","Nk","naukri"],["Indeed","Id","indeed"]].map(([l,ic,k])=>{
+ const v=ME[k]; let attr='';
+ if(isSet(v)) attr=k==='email'?`href="mailto:${v}"`:`href="${/^https?:/.test(v)?v:'https://'+v}" target="_blank" rel="noopener"`;
+ return `<div class="card spot row"><span class="ic">${ic}</span><div class="tx"><small>${l}</small><a ${attr}>${v}</a></div><button class="copy" data-v="${v}">Copy</button></div>`}).join('');
+$$('.copy').forEach(b=>b.onclick=()=>{const fail=()=>{getSelection().selectAllChildren(b.parentNode.querySelector('a'));b.textContent='Selected'};
+ try{navigator.clipboard.writeText(b.dataset.v).then(()=>b.textContent='Copied',fail)}catch(e){fail()}
+ setTimeout(()=>b.textContent='Copy',1800)});
+$$('.spot').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
+
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* scroll reveal: content is visible by default, animation is added on entry */
+const io=new IntersectionObserver(es=>es.forEach((e,i)=>{if(!e.isIntersecting)return;e.target.style.setProperty('--d',i*.08+'s');e.target.classList.add('rise','go');io.unobserve(e.target);
+ e.target.addEventListener('animationend',ev=>{if(ev.animationName==='rise')e.target.classList.remove('rise')})}),{threshold:.12});
+$$('section .head, section .card, .chartbox').forEach(e=>{if(e.getBoundingClientRect().top>innerHeight)io.observe(e)});
+const links=$$('nav a');
+function onScroll(){const h=document.documentElement.scrollHeight-innerHeight;$('#progress').style.transform=`scaleX(${h>0?scrollY/h:0})`;
+ let cur='';$$('section').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.35)cur=s.id});
+ if(h>0&&scrollY>h-4)cur='contact';
+ links.forEach(a=>a.classList.toggle('on',a.hash==='#'+cur))}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+const words=["Cleaning raw data","Exploring patterns","Building visualizations","Predicting trends"];
+if(!still){let w=0,n=words[0].length,d=-1;(function type(){const t=words[w];n+=d;$('#typed').textContent=t.slice(0,n);let ms=d>0?65:30;
+ if(d>0&&n===t.length){d=-1;ms=1600}else if(d<0&&n===0){d=1;w=(w+1)%words.length;ms=250}setTimeout(type,ms)})()}
+
+/* photo: shows the placeholder until the file loads */
+const img=$('#photo');img.onload=()=>img.hidden=false;img.src=ME.photo;
+/* name letters */
+const h1=$('h1');if(!still){let i=0;h1.setAttribute('aria-label',ME.name);h1.innerHTML=ME.name.split(' ').map(w=>'<span style="display:inline-block;white-space:nowrap" aria-hidden="true">'+[...w].map(c=>`<span class="ch" style="animation-delay:${.15+i++*.06}s">${c}</span>`).join('')+'</span>').join(' ')}
+/* moving skill strip */
+const all=[...new Set(Object.values(SKILLS).flat())].slice(0,14).map(x=>`<span>${x}</span>`).join('');$('#track').innerHTML=all+all;
+/* counters */
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);const t=+e.target.dataset.count,t0=performance.now();if(still)return;
+ (function step(now){const k=Math.min(1,Math.max(0,(now-t0)/1200));e.target.textContent=Math.round(t*k);if(k<1)requestAnimationFrame(step)})(t0)}));
+$$('[data-count]').forEach(e=>co.observe(e));
+/* 3D tilt on project cards */
+if(!still)$$('.project').forEach(c=>{c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateX(${-y*6}deg) rotateY(${x*6}deg) translateY(-5px)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
+
+/* data analysis process */
+const INFO=["Collect: gather data from files, databases and other reliable sources.",
+"Clean: fix missing values, remove duplicates and correct formats.",
+"Analyze: explore the data to find patterns, trends and relationships.",
+"Visualize: present findings with clear charts and dashboards.",
+"Share: explain the insights in simple words to support decisions."];
+const fb=$$('.flow button'),ft=$('#flowtext');let step=0,timer;
+function go(n){step=n;fb.forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.classList.toggle('done',i<n)});
+ $('#fill').style.width=n*25+'%';ft.textContent=INFO[n];ft.classList.remove('swap');void ft.offsetWidth;ft.classList.add('swap')}
+fb.forEach((b,i)=>b.onclick=()=>{clearInterval(timer);go(i)});
+if(!still)timer=setInterval(()=>go((step+1)%5),2600);
+
+/* ===== extra animations ===== */
+if(!still){
+ const el=(tag,id,html='')=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;e.setAttribute('aria-hidden','true');document.body.appendChild(e);return e};
+ /* 1. opening loader */
+ const ld=el('div','loader','<div class="bars"><i></i><i></i><i></i><i></i></div><div>Loading portfolio</div>');
+ setTimeout(()=>{ld.classList.add('done');setTimeout(()=>{ld.remove();
+   /* replay the name animation after the loader closes */
+   $$('h1 .ch').forEach(c=>{c.style.animationName='none';void c.offsetWidth;c.style.animationName=''})},300)},1300);
+ /* 2. connected data points behind the top section */
+ const hero=$('.hero'),cv=document.createElement('canvas');cv.id='net';cv.setAttribute('aria-hidden','true');hero.insertBefore(cv,hero.querySelector('.wrap'));
+ const cx=cv.getContext('2d');let W,H,pts=[],seen=true,run=0;
+ function size(){const q=devicePixelRatio||1;W=hero.clientWidth;H=hero.clientHeight;cv.width=W*q;cv.height=H*q;cx.setTransform(q,0,0,q,0,0);
+  pts=Array.from({length:Math.min(70,Math.round(W*H/13000))},()=>({x:Math.random()*W,y:Math.random()*H,a:(Math.random()-.5)*.5,b:(Math.random()-.5)*.5}))}
+ function draw(){cx.clearRect(0,0,W,H);pts.forEach((p,i)=>{p.x+=p.a;p.y+=p.b;if(p.x<0||p.x>W)p.a*=-1;if(p.y<0||p.y>H)p.b*=-1;
+   cx.fillStyle='rgba(29,116,245,.4)';cx.beginPath();cx.arc(p.x,p.y,2.4,0,7);cx.fill();
+   for(let j=i+1;j<pts.length;j++){const o=pts[j],d=Math.hypot(p.x-o.x,p.y-o.y);if(d<120){cx.strokeStyle=`rgba(29,116,245,${.2*(1-d/120)})`;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(o.x,o.y);cx.stroke()}}});
+  run=seen?requestAnimationFrame(draw):0}
+ size();draw();addEventListener('resize',size);
+ new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen&&!run)draw()}).observe(hero);
+ /* 3. cards slide in from left and right */
+ $$('.two .project,.skills .card,.contact .card,.stats .card').forEach((c,i)=>c.style.setProperty('--dx',(i%2?60:-60)+'px'));
+ /* 4. career goal appears word by word */
+ const q=$('.goal blockquote'),goal=$('.goal');
+ q.innerHTML=q.textContent.trim().split(/\s+/).map((w,i)=>`<span class="word" style="transition-delay:${i*60}ms">${w}</span>`).join(' ');
+ if(goal.getBoundingClientRect().top>innerHeight){goal.classList.add('wait');
+  const g=new IntersectionObserver(e=>{if(e[0].isIntersecting){goal.classList.remove('wait');g.disconnect()}},{threshold:.35});g.observe(goal)}
+ /* 5. button ripple */
+ $$('.btn,.copy,.flow button').forEach(b=>b.addEventListener('click',e=>{if(!b.classList.contains('btn'))return;const r=b.getBoundingClientRect(),d=document.createElement('span');d.className='ripple';d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px';b.appendChild(d);setTimeout(()=>d.remove(),700)}));
+ if(matchMedia('(pointer:fine)').matches){
+  /* 6. soft glow that follows the mouse */
+  const cur=el('div','cursor');addEventListener('pointermove',e=>{cur.style.opacity=1;cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+  document.documentElement.addEventListener('pointerleave',()=>cur.style.opacity=0);
+  /* 7. photo moves with the mouse */
+  const ph=$('.photo');hero.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;ph.style.setProperty('--mx',x*22+'px');ph.style.setProperty('--my',y*22+'px')});
+ }
+}
+/* 8. back-to-top button with scroll progress ring */
+const up=document.createElement('button');up.id='toTop';up.type='button';up.setAttribute('aria-label','Back to top');up.innerHTML='<span>↑</span>';document.body.appendChild(up);
+up.onclick=()=>scrollTo({top:0,behavior:still?'auto':'smooth'});
+function ring(){const h=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',(h>0?scrollY/h*100:0)+'%');up.classList.toggle('show',scrollY>400)}
+addEventListener('scroll',ring,{passive:true});ring();
+</script>
+<script>
+/* ===== light / dark mode button ===== */
+const tb=document.getElementById('theme');
+function label(){const dark=document.documentElement.dataset.theme==='dark';
+ tb.querySelector('i').textContent=dark?'☀':'☾';tb.querySelector('span').textContent=dark?'Light':'Dark';
+ tb.setAttribute('aria-label','Switch to '+(dark?'light':'dark')+' mode')}
+tb.onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ document.documentElement.dataset.theme=next;try{localStorage.setItem('theme',next)}catch(e){}
+ label();tb.classList.remove('turn');void tb.offsetWidth;tb.classList.add('turn')};
+label();
+</script>
+</body>
+</html>
